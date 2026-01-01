@@ -1,0 +1,134 @@
+<!DOCTYPE html><!DOCTYPE html>
+.
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hair Care Priority Matrix</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .quadrant { min-height: 300px; transition: all 0.3s ease; }
+    </style>
+</head>
+<body class="bg-slate-50 p-4 md:p-8">
+    <div class="max-w-j4xl mx-auto">
+        <header class="text-center mb-10">
+            <h1 class="text-3xl font-bold text-slate-800">Hair Care Matrix</h1>
+            <p class="text-lg text-slate-600 italic">Stress Less, Grow More</p>
+<button onclick="analyzeHairType()" class="mt-4 bg-purple-600 text-white py-2 px-6 rounded-full font-medium hover:bg-purple-700 transition flex items-center gap-2 mx-auto"> <i data-lucide="sparkles" class="w-5 h-5"></i> Get AI Hair Analysis 
+          </button>
+  </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="matrix">
+            <!-- Quadrants will be injected here -->
+        </div>
+
+        <div class="mt-8 p-6 bg-white rounded-xl border border-slate-200 shadow-sm text-sm text-slate-600">
+            <h3 class="font-bold text-slate-800 mb-2 flex items-center gap-2">
+                <i data-lucide="info" class="w-4 h-4"></i> Mobile Instructions
+            </h3>
+            <p>To use this like an app: Open this file in your phone's browser, tap the Share icon, and select <strong>"Add to Home Screen"</strong>.</p>
+        </div>
+    </div>
+
+   <script>
+    // ========== YOUR GEMINI API KEY ==========
+    const GEMINI_API_KEY = "AIzaSyAOVEpZQIHdF0u8ksYaZuVyXEhiFpM8t30";
+    // =========================================
+
+    const initialData = [
+        {
+            id: 'q1',
+            title: 'The "Grow More" Zone',
+            subtitle: 'High Impact, Low Effort',
+            color: 'bg-emerald-50 border-emerald-200',
+            text: 'text-emerald-800',
+            items: ['Silk pillowcase', 'Microfiber towel', 'Daily vitamins']
+        },
+        {
+            id: 'q2',
+            title: 'Investment Zone',
+            subtitle: 'High Impact, High Effort',
+            color: 'bg-blue-50 border-blue-200',
+            text: 'text-blue-800',
+            items: ['Deep conditioning', 'Scalp massages', 'Trims']
+        },
+        {
+            id: 'q3',
+            title: 'Feel Good Zone',
+            subtitle: 'Low Impact, Low Effort',
+            color: 'bg-amber-50 border-amber-200',
+            text: 'text-amber-800',
+            items: ['Hair perfume', 'Cute scrunchies']
+        },
+        {
+            id: 'q4',
+            title: 'Stress Less Zone',
+            subtitle: 'Low Impact, High Effort',
+            color: 'bg-rose-50 border-rose-200',
+            text: 'text-rose-800',
+            items: ['Obsessing over shed', '15-step routines']
+        }
+    ];
+
+    // NEW AI FUNCTION
+    async function analyzeHairType() {
+        const hairType = prompt("What's your hair type? (e.g., curly, dry, oily, damaged)");
+        if (!hairType) return;
+        
+        try {
+            // Using CORS proxy to avoid network errors
+            const response = await fetch(
+                `https://corsproxy.io/?${encodeURIComponent(`https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${GEMINI_API_KEY}`)}`,
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{
+                                text: `As a hair care expert, give 3 specific tips for ${hairType} hair. Be practical.`
+                            }]
+                        }]
+                    })
+                }
+            );
+            
+            const data = await response.json();
+            
+            if (data.candidates && data.candidates[0]) {
+                const aiResponse = data.candidates[0].content.parts[0].text;
+                alert(`✨ AI Tips for ${hairType} hair:\n\n${aiResponse}`);
+            } else {
+                alert("Error: " + JSON.stringify(data));
+            }
+        } catch (error) {
+            alert("Connection error. Check internet and try again.");
+        }
+    }
+
+    function render() {
+        const matrix = document.getElementById('matrix');
+        matrix.innerHTML = initialData.map(q => `
+            <div class="quadrant rounded-2xl border-2 ${q.color} p-5 flex flex-col shadow-sm">
+                <h2 class="text-xl font-bold ${q.text}">${q.title}</h2>
+                <p class="text-[10px] font-bold uppercase tracking-widest opacity-60 mb-4">${q.subtitle}</p>
+                <ul class="space-y-3 flex-grow">
+                    ${q.items.map(item => `
+                        <li class="bg-white/50 p-2 rounded-lg text-sm flex items-center gap-2 text-slate-700">
+                            <div class="w-1.5 h-1.5 rounded-full ${q.text.replace('text', 'bg')}"></div>
+                            ${item}
+                        </li>
+                    `).join('')}
+                </ul>
+            </div>
+        `).join('');
+        lucide.createIcons();
+    }
+
+    render();
+</script>
+</body>
+</html>
